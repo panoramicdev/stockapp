@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RobinsonLabs · Stock Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F7FA;
+  --panel: #FFFFFF;
+  --panel2: #F0F4F8;
+  --border: #D9E2EC;
+  --border2: #B8C8D9;
+  --text: #0D1117;
+  --text2: #52606D;
+  --text3: #8896A5;
+  --green: #00A36C;
+  --green-light: #E6F7F1;
+  --red: #D93025;
+  --red-light: #FEF0EF;
+  --amber: #B45309;
+  --amber-light: #FFFBEB;
+  --blue: #0052FF;
+  --blue2: #00B2FF;
+  --blue-light: #EBF3FF;
+  --shadow: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+  --shadow-md: 0 4px 12px rgba(15,23,42,0.08);
+  --radius: 14px;
+  --radius-sm: 10px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  padding: 32px 28px;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+/* ── Header ── */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  font-family: 'DM Mono', monospace;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+.brand .robinson { color: #0D1117; }
+.brand .labs { color: var(--blue); }
+.brand-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+  margin-top: 6px;
+}
+.header-right { display: flex; align-items: center; gap: 10px; }
+.version-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+  border: 1px solid var(--border);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: white;
+}
+.settings-btn {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+  border: 1px solid var(--border);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.settings-btn:hover { border-color: var(--border2); color: var(--text2); }
+
+/* ── Settings Panel ── */
+.settings-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+  display: none;
+  box-shadow: var(--shadow);
+}
+.settings-panel.open { display: block; animation: fadeDown 0.2s ease; }
+@keyframes fadeDown { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+.settings-heading {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--blue);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  margin-bottom: 14px;
+}
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.settings-field label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  display: block;
+  margin-bottom: 5px;
+  letter-spacing: 0.05em;
+}
+.settings-field input {
+  width: 100%;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  background: var(--panel2);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.settings-field input:focus { border-color: var(--blue); background: white; }
+.settings-actions { margin-top: 12px; display: flex; align-items: center; gap: 12px; }
+.save-btn {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.save-btn:hover { opacity: 0.88; }
+.settings-note {
+  font-size: 12px;
+  color: var(--text3);
+  line-height: 1.6;
+}
+.settings-note a { color: var(--blue); text-decoration: none; }
+
+/* ── Regime Bar ── */
+.regime-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.regime-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+.regime-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  margin-bottom: 5px;
+}
+.regime-value {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ── Search ── */
+.search-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.search-row { display: flex; gap: 10px; margin-bottom: 12px; }
+.search-input {
+  flex: 1;
+  font-family: 'DM Mono', monospace;
+  font-size: 15px;
+  font-weight: 600;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  background: var(--panel2);
+  color: var(--text);
+  outline: none;
+  transition: all 0.15s;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.search-input::placeholder { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--text3); font-size: 13px; }
+.search-input:focus { border-color: var(--blue); background: white; }
+.analyze-btn {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 12px 22px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.analyze-btn:hover { opacity: 0.88; }
+.analyze-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.recent-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.recent-lbl { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); }
+.recent-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 11px;
+  background: white;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.recent-pill:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+
+/* ── Watchlist ── */
+.watchlist-section { margin-bottom: 20px; }
+.section-heading {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+}
+.watchlist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.watchlist-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  box-shadow: var(--shadow);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  animation: fadeUp 0.3s ease forwards;
+  opacity: 0;
+}
+.watchlist-card:hover { border-color: var(--blue); box-shadow: var(--shadow-md); }
+.wl-left {}
+.wl-ticker { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 600; }
+.wl-name { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.wl-right { text-align: right; }
+.wl-score { font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 700; }
+.wl-date { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--text3); margin-top: 2px; }
+.wl-changed { font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 600; margin-top: 2px; }
+.wl-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 18px;
+  height: 18px;
+  border: none;
+  background: var(--panel2);
+  border-radius: 50%;
+  font-size: 10px;
+  cursor: pointer;
+  color: var(--text3);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: all 0.15s;
+}
+.watchlist-card { position: relative; }
+.watchlist-card:hover .wl-remove { display: flex; }
+.wl-remove:hover { background: var(--red-light); color: var(--red); }
+
+/* ── Main content ── */
+.content-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 16px;
+}
+
+/* ── Market Profile Panel ── */
+.market-profile {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.profile-heading { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); letter-spacing: 0.08em; }
+.profile-ticker { font-family: 'DM Mono', monospace; font-size: 32px; font-weight: 700; letter-spacing: -1px; color: var(--text); }
+.profile-name { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.profile-price { font-family: 'DM Mono', monospace; font-size: 30px; font-weight: 700; letter-spacing: -0.5px; }
+.profile-change { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 600; margin-top: 3px; }
+.profile-change.up { color: var(--green); }
+.profile-change.down { color: var(--red); }
+
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat-box { background: var(--panel2); border-radius: var(--radius-sm); padding: 10px 12px; }
+.stat-label { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--text3); letter-spacing: 0.06em; margin-bottom: 3px; }
+.stat-val { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 600; }
+
+.range-wrap {}
+.range-header { display: flex; justify-content: space-between; margin-bottom: 5px; }
+.range-lbl { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); }
+.range-track { height: 5px; background: var(--panel2); border-radius: 999px; position: relative; }
+.range-fill { height: 5px; border-radius: 999px; background: linear-gradient(90deg, var(--blue), var(--blue2)); }
+.range-thumb { position: absolute; top: -4.5px; width: 14px; height: 14px; background: white; border: 2px solid var(--border2); border-radius: 50%; transform: translateX(-50%); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+
+.signal-group { display: flex; flex-direction: column; gap: 10px; }
+.signal-item {}
+.signal-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.signal-name { font-size: 12px; color: var(--text2); }
+.signal-val { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 600; color: var(--text); }
+.signal-track { height: 4px; background: var(--panel2); border-radius: 999px; }
+.signal-fill { height: 4px; border-radius: 999px; transition: width 0.7s ease; }
+
+/* ── Analysis Panel ── */
+.analysis-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.analysis-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.analysis-heading { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); letter-spacing: 0.1em; margin-bottom: 4px; }
+.analysis-subhead { font-size: 13px; color: var(--text2); }
+.score-block { text-align: right; }
+.score-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+.score-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); margin-top: 3px; letter-spacing: 0.06em; }
+
+.analysis-sections { display: flex; flex-direction: column; gap: 0; }
+.analysis-section {
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 0.12em;
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+.section-text { font-size: 13px; color: var(--text); line-height: 1.75; }
+
+/* contradiction flag */
+.contradiction-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--amber-light);
+  border: 1px solid #FDE68A;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
+  color: var(--amber);
+  font-family: 'DM Mono', monospace;
+  font-weight: 600;
+  margin-top: 6px;
+}
+.green-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--green-light);
+  border: 1px solid #BBF7D0;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
+  color: var(--green);
+  font-family: 'DM Mono', monospace;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+/* what changed */
+.delta-section {
+  background: var(--blue-light);
+  border: 1px solid #BFDBFE;
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-top: 12px;
+  display: none;
+}
+.delta-section.visible { display: block; }
+.delta-heading { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--blue); font-weight: 600; letter-spacing: 0.1em; margin-bottom: 8px; }
+.delta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.delta-key { font-size: 12px; color: var(--text2); }
+.delta-val { font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 600; }
+.delta-up { color: var(--green); }
+.delta-down { color: var(--red); }
+.delta-neutral { color: var(--text3); }
+
+/* velocity bar */
+.velocity-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel2);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-top: 10px;
+}
+.velocity-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); white-space: nowrap; }
+.velocity-track { flex: 1; height: 4px; background: var(--border); border-radius: 999px; }
+.velocity-fill { height: 4px; border-radius: 999px; background: linear-gradient(90deg, var(--blue), var(--blue2)); transition: width 0.7s ease; }
+.velocity-val { font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 600; color: var(--blue); white-space: nowrap; }
+
+/* loading */
+.loading-state { text-align: center; padding: 48px 20px; }
+.spinner { width: 28px; height: 28px; border: 2.5px solid var(--border); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.75s linear infinite; margin: 0 auto 14px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text3); }
+
+/* empty */
+.empty-state { text-align: center; padding: 56px 20px; }
+.empty-icon { font-size: 36px; margin-bottom: 12px; }
+.empty-title { font-family: 'DM Mono', monospace; font-size: 14px; color: var(--text2); margin-bottom: 6px; }
+.empty-sub { font-size: 13px; color: var(--text3); }
+
+/* error */
+.error-notice { background: var(--red-light); border: 1px solid #FECACA; border-radius: var(--radius-sm); padding: 12px 16px; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--red); }
+.no-keys-notice { background: var(--amber-light); border: 1px solid #FDE68A; border-radius: var(--radius-sm); padding: 10px 14px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--amber); margin-bottom: 14px; }
+
+/* footer */
+.footer { margin-top: 32px; text-align: center; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); letter-spacing: 0.08em; padding-top: 16px; border-top: 1px solid var(--border); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+@media(max-width:880px) {
+  .content-grid { grid-template-columns: 1fr; }
+  .regime-grid { grid-template-columns: repeat(3,1fr); }
+  .settings-grid { grid-template-columns: 1fr; }
+}
+@media(max-width:480px) {
+  body { padding: 16px; }
+  .regime-grid { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div>
+    <div class="brand"><span class="robinson">Robinson</span><span class="labs">Labs</span></div>
+    <div class="brand-sub">STOCK ANALYZER · PROBABILISTIC RESEARCH TERMINAL</div>
+  </div>
+  <div class="header-right">
+    <button class="settings-btn" onclick="toggleSettings()">⚙ API Keys</button>
+    <div class="version-pill">v0.3</div>
+  </div>
+</div>
+
+<!-- Settings -->
+<div class="settings-panel" id="settingsPanel">
+  <div class="settings-heading">API CONFIGURATION</div>
+  <div class="settings-grid">
+    <div class="settings-field">
+      <label>POLYGON.IO API KEY</label>
+      <input type="password" id="polygonKey" placeholder="Paste your Polygon.io key...">
+    </div>
+    <div class="settings-field">
+      <label>FINNHUB API KEY</label>
+      <input type="password" id="finnhubKey" placeholder="Paste your Finnhub key...">
+    </div>
+  </div>
+  <div class="settings-actions">
+    <button class="save-btn" onclick="saveKeys()">Save Keys</button>
+    <span class="settings-note">Keys stored in your browser only. Free keys: <a href="https://polygon.io/dashboard/signup" target="_blank">polygon.io</a> · <a href="https://finnhub.io/register" target="_blank">finnhub.io</a></span>
+  </div>
+</div>
+
+<!-- Regime Engine -->
+<div class="regime-grid" id="regimeGrid"></div>
+
+<!-- Search -->
+<div class="search-panel">
+  <div class="search-row">
+    <input class="search-input" id="searchInput" type="text" placeholder="Enter ticker symbol — ASTS, SOUN, IONQ, NVTS..."
+      onkeydown="if(event.key==='Enter') doSearch()" maxlength="10">
+    <button class="analyze-btn" id="analyzeBtn" onclick="doSearch()">Analyze →</button>
+  </div>
+  <div class="recent-row" id="recentRow" style="display:none">
+    <span class="recent-lbl">Recent:</span>
+    <div id="recentPills"></div>
+  </div>
+</div>
+
+<!-- Watchlist -->
+<div class="watchlist-section" id="watchlistSection" style="display:none">
+  <div class="section-heading">SAVED RESEARCH</div>
+  <div class="watchlist-grid" id="watchlistGrid"></div>
+</div>
+
+<!-- Main content -->
+<div id="mainContent">
+  <div class="empty-state">
+    <div class="empty-icon">📡</div>
+    <div class="empty-title">Search a ticker to begin</div>
+    <div class="empty-sub">Enter any stock symbol above — live data loads automatically</div>
+  </div>
+</div>
+
+<div class="footer">ROBINSONLABS · PROBABILISTIC RESEARCH TERMINAL · NOT FINANCIAL ADVICE</div>
+
+<script>
+// ── Config ────────────────────────────────────────────
+const REGIME = {
+  LIQUIDITY:  { label:"LIQUIDITY",    value:"Expanding",  color:"#00A36C" },
+  VOLATILITY: { label:"VOLATILITY",   value:"Suppressed", color:"#00A36C" },
+  RISK:       { label:"RISK APPETITE",value:"Risk-On",    color:"#00A36C" },
+  RATES:      { label:"RATES",        value:"Stable",     color:"#00A36C" },
+  LEADERSHIP: { label:"LEADERSHIP",   value:"Growth",     color:"#0052FF" },
+  BREADTH:    { label:"BREADTH",      value:"Healthy",    color:"#00A36C" },
+};
+const REGIME_COLOR_MAP = {
+  Expanding:"#00A36C",Tightening:"#D93025",Neutral:"#B45309",
+  Suppressed:"#00A36C",Elevated:"#B45309",Panic:"#D93025",
+  Healthy:"#00A36C",Narrow:"#B45309",
+  "Risk-On":"#00A36C",Defensive:"#D93025",
+  Stable:"#00A36C",Rising:"#D93025",Falling:"#0052FF",
+  Growth:"#0052FF",Value:"#B45309",
+};
+
+let recentTickers = JSON.parse(localStorage.getItem("rl_recent") || "[]");
+let watchlist     = JSON.parse(localStorage.getItem("rl_watchlist") || "[]");
+let currentResult = null;
+
+// ── Boot ──────────────────────────────────────────────
+function init() {
+  renderRegime();
+  loadKeys();
+  renderRecent();
+  renderWatchlist();
+}
+
+// ── Settings ──────────────────────────────────────────
+function loadKeys() {
+  document.getElementById("polygonKey").value = localStorage.getItem("rl_polygon") || "FYEDyZ5l4TDdku6QCCKf9QtQLRhA_a4u";
+  document.getElementById("finnhubKey").value  = localStorage.getItem("rl_finnhub") || "d8bn8g1r01qppd8sh62gd8bn8g1r01qppd8sh630";
+}
+function saveKeys() {
+  localStorage.setItem("rl_polygon", document.getElementById("polygonKey").value.trim());
+  localStorage.setItem("rl_finnhub",  document.getElementById("finnhubKey").value.trim());
+  document.getElementById("settingsPanel").classList.remove("open");
+}
+function toggleSettings() { document.getElementById("settingsPanel").classList.toggle("open"); }
+function getPolygonKey()   { return localStorage.getItem("rl_polygon") || "FYEDyZ5l4TDdku6QCCKf9QtQLRhA_a4u"; }
+function getFinnhubKey()   { return localStorage.getItem("rl_finnhub") || "d8bn8g1r01qppd8sh62gd8bn8g1r01qppd8sh630"; }
+
+// ── Regime ────────────────────────────────────────────
+function renderRegime() {
+  document.getElementById("regimeGrid").innerHTML = Object.values(REGIME).map(r => {
+    const col = REGIME_COLOR_MAP[r.value] || "#8896A5";
+    return `<div class="regime-card">
+      <div class="regime-label">${r.label}</div>
+      <div class="regime-value" style="color:${col}">${r.value}</div>
+    </div>`;
+  }).join("");
+}
+
+// ── Recent ────────────────────────────────────────────
+function addRecent(ticker) {
+  recentTickers = [ticker, ...recentTickers.filter(t=>t!==ticker)].slice(0,7);
+  localStorage.setItem("rl_recent", JSON.stringify(recentTickers));
+  renderRecent();
+}
+function renderRecent() {
+  const row = document.getElementById("recentRow");
+  const pills = document.getElementById("recentPills");
+  if (!recentTickers.length) { row.style.display = "none"; return; }
+  row.style.display = "flex";
+  pills.innerHTML = recentTickers.map(t =>
+    `<button class="recent-pill" onclick="searchTicker('${t}')">${t}</button>`
+  ).join("");
+}
+
+// ── Watchlist ─────────────────────────────────────────
+function saveToWatchlist(data) {
+  const existing = watchlist.find(w => w.ticker === data.ticker);
+  const entry = {
+    ticker: data.ticker,
+    name: data.name || data.ticker,
+    score: data.score,
+    price: data.price,
+    savedAt: existing ? existing.savedAt : new Date().toLocaleDateString(),
+    prevScore: existing ? existing.score : null,
+    history: existing ? [...(existing.history||[]), { score: existing.score, date: existing.savedAt }].slice(-5) : [],
+  };
+  watchlist = [entry, ...watchlist.filter(w => w.ticker !== data.ticker)].slice(0, 12);
+  localStorage.setItem("rl_watchlist", JSON.stringify(watchlist));
+  renderWatchlist();
+}
+function removeFromWatchlist(ticker) {
+  watchlist = watchlist.filter(w => w.ticker !== ticker);
+  localStorage.setItem("rl_watchlist", JSON.stringify(watchlist));
+  renderWatchlist();
+}
+function renderWatchlist() {
+  const section = document.getElementById("watchlistSection");
+  const grid    = document.getElementById("watchlistGrid");
+  if (!watchlist.length) { section.style.display = "none"; return; }
+  section.style.display = "block";
+  grid.innerHTML = watchlist.map((w, i) => {
+    const col = scoreColor(w.score);
+    const delta = w.prevScore !== null && w.prevScore !== w.score
+      ? (w.score > w.prevScore ? `<div class="wl-changed" style="color:#00A36C">▲ ${w.score - w.prevScore}pts</div>` : `<div class="wl-changed" style="color:#D93025">▼ ${w.prevScore - w.score}pts</div>`)
+      : "";
+    return `<div class="watchlist-card" style="animation-delay:${i*0.05}s" onclick="searchTicker('${w.ticker}')">
+      <button class="wl-remove" onclick="event.stopPropagation();removeFromWatchlist('${w.ticker}')">✕</button>
+      <div class="wl-left">
+        <div class="wl-ticker">${w.ticker}</div>
+        <div class="wl-name">${w.name.length > 18 ? w.name.slice(0,18)+"…" : w.name}</div>
+        <div class="wl-date">${w.savedAt}</div>
+      </div>
+      <div class="wl-right">
+        <div class="wl-score" style="color:${col}">${w.score}%</div>
+        ${delta}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// ── Probability model ─────────────────────────────────
+function computeScore(s) {
+  let bull = 50;
+  // Revenue growth
+  const rev = parseFloat(s.revenueGrowth);
+  if (!isNaN(rev)) {
+    if (rev > 100) bull += 10;
+    else if (rev > 50) bull += 7;
+    else if (rev > 20) bull += 4;
+    else if (rev < 0) bull -= 8;
+  }
+  // Short interest — squeeze fuel
+  const si = parseFloat(s.shortInterest);
+  if (!isNaN(si)) {
+    if (si > 25) bull += 10;
+    else if (si > 15) bull += 6;
+    else if (si > 8) bull += 3;
+  }
+  // Gross margin health
+  const gm = parseFloat(s.grossMargin);
+  if (!isNaN(gm)) {
+    if (gm > 60) bull += 5;
+    else if (gm > 30) bull += 2;
+    else if (gm < 0) bull -= 6;
+  }
+  // Beta — momentum sensitivity
+  const beta = parseFloat(s.beta);
+  if (!isNaN(beta)) {
+    if (beta > 2.5) bull += 4;
+    else if (beta > 1.5) bull += 2;
+  }
+  // Price momentum
+  const chg = parseFloat(s.change);
+  if (!isNaN(chg)) {
+    if (chg > 5) bull += 5;
+    else if (chg > 0) bull += 2;
+    else if (chg < -5) bull -= 5;
+    else if (chg < 0) bull -= 2;
+  }
+  // 52w position — is it breaking out or stuck near lows?
+  if (s.high52 && s.low52 && s.price) {
+    const pos = (parseFloat(s.price) - parseFloat(s.low52)) / (parseFloat(s.high52) - parseFloat(s.low52));
+    if (pos > 0.75) bull += 5;
+    else if (pos > 0.5) bull += 2;
+    else if (pos < 0.25) bull -= 3;
+  }
+  // Regime bonuses
+  if (REGIME.LIQUIDITY.value === "Expanding") bull += 4;
+  if (REGIME.RISK.value === "Risk-On") bull += 3;
+  if (REGIME.VOLATILITY.value === "Suppressed") bull += 2;
+  // P/E penalty for overvaluation on profitable companies
+  const pe = parseFloat(s.peRatio);
+  if (!isNaN(pe) && pe > 0 && pe > 80) bull -= 4;
+  return Math.min(Math.max(Math.round(bull), 12), 94);
+}
+
+function scoreColor(score) {
+  return score >= 70 ? "#00A36C" : score >= 55 ? "#B45309" : "#D93025";
+}
+
+// ── Contradiction detector ────────────────────────────
+function detectContradictions(s) {
+  const flags = [];
+  const rev = parseFloat(s.revenueGrowth);
+  const gm = parseFloat(s.grossMargin);
+  const chg = parseFloat(s.change);
+  const si = parseFloat(s.shortInterest);
+  const beta = parseFloat(s.beta);
+  if (!isNaN(rev) && rev > 30 && !isNaN(gm) && gm < 10)
+    flags.push("⚠ Revenue growing but margins thin — scaling costs may outpace revenue");
+  if (!isNaN(si) && si > 20 && !isNaN(chg) && chg < -3)
+    flags.push("⚠ High short interest + declining price — market may be right");
+  if (!isNaN(beta) && beta > 3 && !isNaN(chg) && chg < 0)
+    flags.push("⚠ High beta with negative momentum — elevated downside risk");
+  if (!isNaN(rev) && rev > 50 && !isNaN(gm) && gm < 0)
+    flags.push("⚠ Negative gross margins despite growth — unit economics concern");
+  return flags;
+}
+
+function detectBullFlags(s) {
+  const flags = [];
+  const rev = parseFloat(s.revenueGrowth);
+  const si = parseFloat(s.shortInterest);
+  const gm = parseFloat(s.grossMargin);
+  if (!isNaN(rev) && rev > 50 && !isNaN(gm) && gm > 40)
+    flags.push("✓ Strong revenue growth with healthy margins — quality growth");
+  if (!isNaN(si) && si > 20 && parseFloat(s.change) > 0)
+    flags.push("✓ Short squeeze setup forming — price rising against high short interest");
+  return flags;
+}
+
+// ── Helpers ───────────────────────────────────────────
+function fmt(v, suffix="") {
+  if (v === null || v === undefined || v === "" || isNaN(parseFloat(v))) return "—";
+  return parseFloat(v) + suffix;
+}
+function fmtMarketCap(n) {
+  if (!n || isNaN(n)) return "—";
+  if (n >= 1e12) return (n/1e12).toFixed(1)+"T";
+  if (n >= 1e9)  return (n/1e9).toFixed(1)+"B";
+  if (n >= 1e6)  return (n/1e6).toFixed(0)+"M";
+  return n;
+}
+function getMockData(ticker) {
+  const mocks = {
+    SOUN:{ name:"SoundHound AI",    price:11.42, change:4.2,  sector:"Voice AI",           marketCap:"3.8B", high52:19.83, low52:3.24,  revenueGrowth:89,  shortInterest:22, beta:2.1, peRatio:null, grossMargin:60  },
+    IONQ:{ name:"IonQ Inc",         price:16.88, change:2.1,  sector:"Quantum Computing",  marketCap:"4.1B", high52:22.14, low52:6.43,  revenueGrowth:710, shortInterest:18, beta:2.8, peRatio:null, grossMargin:55  },
+    NVTS:{ name:"Navitas Semi",     price:15.21, change:-1.3, sector:"Semiconductors",     marketCap:"2.2B", high52:18.44, low52:4.12,  revenueGrowth:34,  shortInterest:12, beta:1.9, peRatio:null, grossMargin:42  },
+    AVAV:{ name:"AeroVironment",    price:18.74, change:0.8,  sector:"Defense Tech",       marketCap:"2.9B", high52:20.12, low52:8.91,  revenueGrowth:28,  shortInterest:9,  beta:1.4, peRatio:45.2, grossMargin:38  },
+    ASTS:{ name:"AST SpaceMobile",  price:119.7, change:13.1, sector:"Satellite/Telecom",  marketCap:"46B",  high52:129.9, low52:22.47, revenueGrowth:null,shortInterest:8,  beta:3.1, peRatio:null, grossMargin:null},
+  };
+  return { ...( mocks[ticker] || { name:ticker, price:null, change:null, sector:"Unknown", marketCap:"—", high52:null, low52:null, revenueGrowth:null, shortInterest:null, beta:null, peRatio:null, grossMargin:null }), ticker, isMock:true };
+}
+
+// ── Search ────────────────────────────────────────────
+function doSearch() {
+  const val = document.getElementById("searchInput").value.trim().toUpperCase();
+  if (!val) return;
+  searchTicker(val);
+}
+function searchTicker(ticker) {
+  document.getElementById("searchInput").value = ticker;
+  fetchAndRender(ticker);
+}
+
+async function fetchAndRender(ticker) {
+  const btn = document.getElementById("analyzeBtn");
+  btn.disabled = true;
+  btn.textContent = "Loading...";
+  showLoading(ticker);
+
+  const polygonKey = getPolygonKey();
+  const finnhubKey = getFinnhubKey();
+  const hasKeys = !!(polygonKey && finnhubKey);
+  let s = { ticker, hasKeys };
+
+  if (hasKeys) {
+    try {
+      const [polySnap, polyDetails, finnQuote, finnProfile, finnMetric] = await Promise.allSettled([
+        fetch(`https://api.polygon.io/v2/aggs/ticker/${ticker}/prev?apiKey=${polygonKey}`).then(r=>r.json()),
+        fetch(`https://api.polygon.io/v3/reference/tickers/${ticker}?apiKey=${polygonKey}`).then(r=>r.json()),
+        fetch(`https://finnhub.io/api/v1/quote?symbol=${ticker}&token=${finnhubKey}`).then(r=>r.json()),
+        fetch(`https://finnhub.io/api/v1/stock/profile2?symbol=${ticker}&token=${finnhubKey}`).then(r=>r.json()),
+        fetch(`https://finnhub.io/api/v1/stock/metric?symbol=${ticker}&metric=all&token=${finnhubKey}`).then(r=>r.json()),
+      ]);
+      if (polySnap.status==="fulfilled" && polySnap.value?.results?.[0]) {
+        const r = polySnap.value.results[0];
+        s.open=r.o; s.volume=r.v;
+      }
+      if (polyDetails.status==="fulfilled" && polyDetails.value?.results) {
+        const d = polyDetails.value.results;
+        s.name=d.name; s.sector=d.sic_description; s.exchange=d.primary_exchange;
+        if (d.market_cap) s.marketCap = fmtMarketCap(d.market_cap);
+      }
+      if (finnQuote.status==="fulfilled" && finnQuote.value?.c) {
+        const q = finnQuote.value;
+        s.price=q.c; s.high=q.h; s.low=q.l; s.prevClose=q.pc;
+        s.change = q.dp ? q.dp.toFixed(2) : null;
+      }
+      if (finnProfile.status==="fulfilled" && finnProfile.value?.name) {
+        const p = finnProfile.value;
+        s.name = s.name || p.name;
+        s.sector = p.finnhubIndustry || s.sector;
+        s.exchange = p.exchange || s.exchange;
+        if (p.marketCapitalization) s.marketCap = fmtMarketCap(p.marketCapitalization * 1e6);
+      }
+      if (finnMetric.status==="fulfilled" && finnMetric.value?.metric) {
+        const m = finnMetric.value.metric;
+        s.high52 = m["52WeekHigh"]; s.low52 = m["52WeekLow"];
+        s.peRatio = m.peNormalizedAnnual ? m.peNormalizedAnnual.toFixed(1) : null;
+        s.revenueGrowth = m.revenueGrowthTTMYoy ? (m.revenueGrowthTTMYoy*100).toFixed(0) : null;
+        s.grossMargin   = m.grossMarginTTM ? m.grossMarginTTM.toFixed(1) : null;
+        s.beta          = m.beta ? m.beta.toFixed(2) : null;
+        s.shortInterest = m.shortInterest ? (m.shortInterest*100).toFixed(1) : null;
+      }
+    } catch(e) {
+      s = getMockData(ticker);
+      s.fetchError = true;
+    }
+  } else {
+    s = getMockData(ticker);
+    s.isMock = true;
+  }
+
+  s.ticker = ticker;
+  s.score  = computeScore(s);
+  currentResult = s;
+  addRecent(ticker);
+  saveToWatchlist(s);
+  renderMain(s);
+  runAIAnalysis(s);
+
+  btn.disabled = false;
+  btn.textContent = "Analyze →";
+}
+
+// ── Loading / Error ───────────────────────────────────
+function showLoading(ticker) {
+  document.getElementById("mainContent").innerHTML = `
+    <div class="content-grid">
+      <div class="market-profile" style="justify-content:center;align-items:center">
+        <div class="loading-state"><div class="spinner"></div><div class="loading-text">Fetching ${ticker}...</div></div>
+      </div>
+      <div class="analysis-panel">
+        <div class="loading-state"><div class="spinner"></div><div class="loading-text">Preparing analysis...</div></div>
+      </div>
+    </div>`;
+}
+
+// ── Render main layout ────────────────────────────────
+function renderMain(s) {
+  const score = s.score;
+  const col   = scoreColor(score);
+  const price = s.price ? "$"+parseFloat(s.price).toFixed(2) : "—";
+  const chgVal = s.change !== null && s.change !== undefined ? parseFloat(s.change) : null;
+  const chgHTML = chgVal !== null
+    ? `<div class="profile-change ${chgVal>=0?'up':'down'}">${chgVal>=0?"▲":"▼"} ${Math.abs(chgVal)}%</div>`
+    : `<div class="profile-change" style="color:var(--text3)">—</div>`;
+
+  let rangeHTML = "";
+  if (s.high52 && s.low52 && s.price) {
+    const pos = Math.min(Math.max(((parseFloat(s.price)-parseFloat(s.low52))/(parseFloat(s.high52)-parseFloat(s.low52)))*100,0),100).toFixed(1);
+    rangeHTML = `<div class="range-wrap">
+      <div class="range-header">
+        <span class="range-lbl">$${parseFloat(s.low52).toFixed(2)}</span>
+        <span class="range-lbl" style="font-size:9px">52-WEEK RANGE</span>
+        <span class="range-lbl">$${parseFloat(s.high52).toFixed(2)}</span>
+      </div>
+      <div class="range-track">
+        <div class="range-fill" style="width:${pos}%"></div>
+        <div class="range-thumb" style="left:${pos}%"></div>
+      </div>
+    </div>`;
+  }
+
+  function sBar(label, val, maxVal, color) {
+    const raw = parseFloat(val);
+    const pct = (!isNaN(raw) && maxVal) ? Math.min((Math.abs(raw)/maxVal)*100,100).toFixed(1) : 0;
+    const display = (!isNaN(raw)) ? raw+(label.includes("Beta")?"":label.includes("Margin")||label.includes("Interest")||label.includes("Growth")?"%":"") : "—";
+    return `<div class="signal-item">
+      <div class="signal-row">
+        <span class="signal-name">${label}</span>
+        <span class="signal-val">${display}</span>
+      </div>
+      <div class="signal-track"><div class="signal-fill" style="width:${pct}%;background:${color}"></div></div>
+    </div>`;
+  }
+
+  const contradictions = detectContradictions(s);
+  const bullFlags      = detectBullFlags(s);
+  const flagsHTML = [
+    ...bullFlags.map(f => `<div class="green-flag">${f}</div>`),
+    ...contradictions.map(f => `<div class="contradiction-flag">${f}</div>`),
+  ].join("");
+
+  // "What changed" delta vs watchlist history
+  const saved = watchlist.find(w => w.ticker === s.ticker);
+  let deltaHTML = "";
+  if (saved && saved.prevScore !== null && saved.prevScore !== s.score) {
+    const diff = s.score - saved.prevScore;
+    const cls  = diff > 0 ? "delta-up" : "delta-down";
+    deltaHTML = `<div class="delta-section visible">
+      <div class="delta-heading">WHAT CHANGED</div>
+      <div class="delta-row">
+        <span class="delta-key">Breakout score</span>
+        <span class="delta-val ${cls}">${diff>0?"+":""}${diff}pts (${saved.prevScore}% → ${s.score}%)</span>
+      </div>
+      <div class="delta-row">
+        <span class="delta-key">Last analyzed</span>
+        <span class="delta-val delta-neutral">${saved.savedAt}</span>
+      </div>
+    </div>`;
+  }
+
+  // Narrative velocity — proxy via news volume (placeholder, live with NewsAPI)
+  const velocityPct = Math.min(Math.round((score / 94) * 100), 100);
+  const velocityLabel = velocityPct > 70 ? "Accelerating" : velocityPct > 45 ? "Building" : "Low";
+
+  const noKeysNotice = (s.isMock || s.fetchError)
+    ? `<div class="no-keys-notice">⚠ ${s.fetchError ? "API error —" : "No API keys —"} showing sample data. Add free keys via ⚙ API Keys.</div>`
+    : "";
+
+  document.getElementById("mainContent").innerHTML = `
+    <div class="content-grid">
+      <div class="market-profile">
+        ${noKeysNotice}
+        <div class="profile-heading">MARKET PROFILE</div>
+        <div>
+          <div class="profile-ticker">${s.ticker}</div>
+          <div class="profile-name">${s.name || s.ticker}${s.sector && s.sector!=="Unknown" ? " · "+s.sector : ""}</div>
+        </div>
+        <div>
+          <div class="profile-price">${price}</div>
+          ${chgHTML}
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-label">MARKET CAP</div><div class="stat-val">${s.marketCap||"—"}</div></div>
+          <div class="stat-box"><div class="stat-label">P/E RATIO</div><div class="stat-val">${fmt(s.peRatio)||"—"}</div></div>
+          <div class="stat-box"><div class="stat-label">BETA</div><div class="stat-val">${fmt(s.beta)||"—"}</div></div>
+          <div class="stat-box"><div class="stat-label">GROSS MARGIN</div><div class="stat-val">${s.grossMargin ? s.grossMargin+"%" : "—"}</div></div>
+        </div>
+        ${rangeHTML}
+        <div class="signal-group">
+          ${sBar("Revenue Growth (YoY)", s.revenueGrowth, 100, "#0052FF")}
+          ${sBar("Short Interest",       s.shortInterest, 40,  "#00B2FF")}
+          ${sBar("Gross Margin",         s.grossMargin,   100, "#00A36C")}
+          ${sBar("Beta",                 s.beta,          4,   "#B45309")}
+        </div>
+        <div class="velocity-bar">
+          <span class="velocity-label">NARRATIVE VELOCITY</span>
+          <div class="velocity-track"><div class="velocity-fill" style="width:${velocityPct}%"></div></div>
+          <span class="velocity-val">${velocityLabel}</span>
+        </div>
+      </div>
+
+      <div class="analysis-panel">
+        <div class="analysis-top">
+          <div>
+            <div class="analysis-heading">BREAKOUT PROBABILITY MODEL</div>
+            <div class="analysis-subhead">${s.name || s.ticker} · ${s.sector || "—"}</div>
+          </div>
+          <div class="score-block">
+            <div class="score-num" style="color:${col}">${score}%</div>
+            <div class="score-label">BULLISH SIGNAL</div>
+          </div>
+        </div>
+
+        ${flagsHTML ? `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">${flagsHTML}</div>` : ""}
+        ${deltaHTML}
+
+        <div class="analysis-sections" id="analysisSections">
+          <div class="analysis-section">
+            <div class="section-label">CORE THESIS</div>
+            <div class="section-text loading-text" style="text-align:left">
+              <div class="spinner" style="width:18px;height:18px;border-width:2px;margin:0 0 8px"></div>
+              Running AI analysis...
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── AI Analysis ───────────────────────────────────────
+async function runAIAnalysis(s) {
+  const contradictions = detectContradictions(s);
+  const prompt = `You are a senior equity analyst specializing in breakout stocks. Be direct, precise, and analytically honest.
+
+Stock: ${s.ticker} | ${s.name || s.ticker} | ${s.sector || "unknown sector"}
+Price: ${s.price ? "$"+parseFloat(s.price).toFixed(2) : "unknown"} | Change: ${s.change ? s.change+"%" : "unknown"}
+Market cap: ${s.marketCap || "unknown"} | P/E: ${s.peRatio || "pre-profit"}
+52-week: ${s.low52 && s.high52 ? "$"+s.low52+" - $"+s.high52 : "unknown"}
+Revenue growth YoY: ${s.revenueGrowth !== null ? s.revenueGrowth+"%" : "unknown"}
+Short interest: ${s.shortInterest !== null ? s.shortInterest+"%" : "unknown"}
+Gross margin: ${s.grossMargin ? s.grossMargin+"%" : "unknown"}
+Beta: ${s.beta || "unknown"}
+Market regime: Liquidity ${REGIME.LIQUIDITY.value}, ${REGIME.RISK.value}, Volatility ${REGIME.VOLATILITY.value}
+Breakout probability score: ${s.score}%
+${contradictions.length ? "Detected contradictions: "+contradictions.join("; ") : "No major contradictions detected"}
+
+Respond with EXACTLY these 5 sections, each on its own line starting with the label:
+THESIS: [core world-changing narrative, 2 sentences max]
+CATALYST: [single most important upcoming event or trigger]
+RISK: [the one thing most likely to kill this thesis]
+ANALOG: [historical breakout it resembles and why, be specific]
+POSITION: [shares vs calls, timeframe, sizing note based on risk profile]`;
+
+  try {
+    const res = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messages: [{ role:"user", content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.text || "";
+    renderAnalysisSections(text, s);
+  } catch(e) {
+    document.getElementById("analysisSections").innerHTML =
+      `<div class="error-notice">AI analysis unavailable. Check your connection.</div>`;
+  }
+}
+
+function renderAnalysisSections(text, s) {
+  const sections = { THESIS:"CORE THESIS", CATALYST:"KEY CATALYST", RISK:"PRIMARY RISK", ANALOG:"HISTORICAL ANALOG", POSITION:"POSITIONING" };
+  const parsed = {};
+  for (const [key] of Object.entries(sections)) {
+    const re = new RegExp(key+":\\s*(.+?)(?=\\n[A-Z]+:|$)", "s");
+    const m  = text.match(re);
+    if (m) parsed[key] = m[1].trim();
+  }
+
+  const contradictions = detectContradictions(s);
+  const contraHTML = contradictions.length
+    ? `<div class="analysis-section">
+        <div class="section-label">CONTRADICTION ENGINE</div>
+        <div class="section-text">${contradictions.map(f=>`<div style="margin-bottom:6px">${f}</div>`).join("")}</div>
+       </div>`
+    : "";
+
+  document.getElementById("analysisSections").innerHTML =
+    Object.entries(sections).map(([key, label]) =>
+      `<div class="analysis-section">
+        <div class="section-label">${label}</div>
+        <div class="section-text">${parsed[key] || "—"}</div>
+       </div>`
+    ).join("") + contraHTML;
+}
+
+init();
+</script>
+</body>
+</html>
